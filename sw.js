@@ -1,7 +1,7 @@
-const CACHE='hanzi-v10.15-wowmao';
+const CACHE='hanzi-v10.16-wowmao';
 const FONT_CACHE='wowmao-wenkai-1.7.0';
 const FONT_ROOT='https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./cat-round.mp3','./cat-chapter.mp3'];
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./cat-round.mp3','./cat-chapter.mp3','./sentence-voice.bin'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(FILES.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
@@ -12,6 +12,9 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;
+ if(req.url===new URL('./sentence-voice.bin',self.registration.scope).href){
+  e.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(req))||fetch(req)));return;
+ }
  if(req.url.startsWith(FONT_ROOT)){
   e.respondWith((async()=>{const c=await caches.open(FONT_CACHE);const hit=await c.match(req);if(hit)return hit;const response=await fetch(req);if(response.ok||response.type==='opaque'){try{await c.put(req,response.clone())}catch(err){}}return response})());return;
  }
